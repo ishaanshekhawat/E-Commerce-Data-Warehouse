@@ -1,0 +1,32 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: olist
+          POSTGRES_PASSWORD: olist
+          POSTGRES_DB: olist
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      OLIST_DATA_DIR: /tmp/sample
+      OLIST_PG_PASSWORD: olist
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python tests/make_sample_data.py /tmp/sample
+      - run: ./run.sh backfill 2018-05-31
+      - run: ./run.sh dbt
+      - run: ./run.sh simulate
+      - run: ./run.sh next 7
+      - run: ./run.sh dbt
+      - run: ./run.sh publish

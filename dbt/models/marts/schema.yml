@@ -1,0 +1,61 @@
+version: 2
+models:
+  - name: dim_date
+    description: Calendar dimension
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+  - name: dim_customers
+    description: Customer dimension, SCD Type 2 on address
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        data_tests: [not_null]
+  - name: dim_products
+    description: Product dimension, SCD Type 2 (dbt snapshot)
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+  - name: dim_sellers
+    description: Seller dimension, SCD Type 1
+    columns:
+      - name: seller_key
+        data_tests: [unique, not_null]
+  - name: fact_orders
+    description: One row per order; status and dates are updated as events arrive
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_customers'), field: customer_key}}
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [created, approved, processing, invoiced, shipped, delivered, canceled, unavailable]
+      - name: late_update_count
+        description: Status updates for this order that arrived after their event date
+  - name: fact_order_items
+    description: One row per order item
+    columns:
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_products'), field: product_key}}
+      - name: seller_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_sellers'), field: seller_key}}
+  - name: fact_payments
+    description: One row per payment
+    columns:
+      - name: payment_value
+        data_tests: [not_null]
+  - name: fact_reviews
+    description: One row per review
+    columns:
+      - name: review_score
+        data_tests:
+          - accepted_values: {arguments: {values: [1, 2, 3, 4, 5], quote: false}}
