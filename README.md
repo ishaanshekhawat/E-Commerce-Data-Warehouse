@@ -71,3 +71,20 @@ No Kaggle download? `python tests/make_sample_data.py data/raw` creates fake dat
 - **DuckDB, not Spark:** the data is small and the machine has 12 GB of RAM.
 - **Postgres for serving:** Metabase connects natively, and it avoids DuckDB file locks.
 - **The geolocation file is not used.**
+
+## Screenshots
+
+### Metabase
+
+<img width="1414" height="762" alt="image" src="https://github.com/user-attachments/assets/34827df6-9d32-4c60-804e-3960988a78ec" />
+<img width="1432" height="764" alt="image" src="https://github.com/user-attachments/assets/10023a93-d410-4e83-93c8-44db686f4170" />
+
+
+### Airflow Graph
+
+<img width="1106" height="590" alt="image" src="https://github.com/user-attachments/assets/ca7f7e94-3900-4d6b-83b6-3e300ae91c71" />
+
+
+### dbt Lineage Graph
+
+<img width="1374" height="742" alt="image" src="https://github.com/user-attachments/assets/20cac478-9169-41bb-81e6-b743c2ff2a15" />
